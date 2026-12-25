@@ -156,10 +156,9 @@ export const journey = [
 export const education = {
   institution: 'Pravara Rural Engineering College',
   place: 'Loni, Maharashtra, India',
-  // PLACEHOLDER: fill these in. Empty values show as "To be added".
-  degree: '',
-  branch: '',
-  academicYear: '',
+  degree: 'Bachelor of Engineering (B.E.)',
+  branch: 'Electronics and Computer',
+  academicYear: '2027',
 }
 
 export const resume = {

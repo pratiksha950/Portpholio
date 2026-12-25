@@ -3,8 +3,6 @@ import { ActionLink } from '@/components/action-link'
 import { Reveal, SectionLabel } from '@/components/reveal'
 import { education, profile, resume } from '@/lib/portfolio-data'
 
-const pending = 'To be added'
-
 export function Education() {
   const rows = [
     { label: 'Degree', value: education.degree },
@@ -36,9 +34,7 @@ export function Education() {
               {rows.map((row) => (
                 <div key={row.label} className="flex items-baseline justify-between gap-6 border-b border-border py-4 last:border-b-0">
                   <dt className="label-mono text-muted-foreground">{row.label}</dt>
-                  <dd className={row.value ? 'text-right font-medium' : 'text-right italic text-muted-foreground'}>
-                    {row.value || pending}
-                  </dd>
+                  <dd className="text-right font-medium">{row.value}</dd>
                 </div>
               ))}
             </dl>
