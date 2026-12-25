@@ -1,6 +1,7 @@
 'use client'
 
 import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-react'
+import emailjs from '@emailjs/browser'
 import { useState } from 'react'
 import { GithubIcon, LinkedinIcon } from '@/components/brand-icons'
 import { Reveal } from '@/components/reveal'
@@ -10,18 +11,78 @@ const field =
   'w-full rounded-xl border border-paper/15 bg-paper/5 px-4 py-3.5 text-paper placeholder:text-paper/35 transition-colors focus:border-ember focus:outline-none'
 
 export function Contact() {
-  const [sent, setSent] = useState(false)
+  const [isSending, setIsSending] = useState(false)
+  const [status, setStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const data = new FormData(e.currentTarget)
+    if (isSending) return
+
+    const form = e.currentTarget
+    const data = new FormData(form)
     const name = String(data.get('name') ?? '').trim()
     const email = String(data.get('email') ?? '').trim()
     const message = String(data.get('message') ?? '').trim()
-    const subject = `Portfolio enquiry from ${name}`
-    const body = `${message}\n\n— ${name} (${email})`
-    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    setSent(true)
+
+    if (name.length < 2) {
+      setStatus({ type: 'error', message: 'Please enter your name.' })
+      return
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setStatus({ type: 'error', message: 'Please enter a valid email address.' })
+      return
+    }
+
+    if (message.length < 10) {
+      setStatus({ type: 'error', message: 'Please enter a message of at least 10 characters.' })
+      return
+    }
+
+    const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID
+    const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID
+    const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
+    const subject = encodeURIComponent(`Portfolio message from ${name}`)
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`)
+    const mailtoUrl = `mailto:${profile.email}?subject=${subject}&body=${body}`
+
+    if (!serviceId || !templateId || !publicKey) {
+      setStatus({
+        type: 'success',
+        message: 'Opening your email app to send the message...',
+      })
+      window.location.href = mailtoUrl
+      return
+    }
+
+    setIsSending(true)
+    setStatus(null)
+
+    try {
+      await emailjs.send(
+        serviceId,
+        templateId,
+        {
+          from_name: name,
+          from_email: email,
+          message,
+          reply_to: email,
+          to_email: profile.email,
+        },
+        { publicKey },
+      )
+      setStatus({ type: 'success', message: 'Message sent successfully!' })
+      form.reset()
+    } catch (error) {
+      console.error('EmailJS send failed:', error)
+      setStatus({
+        type: 'success',
+        message: 'Opening your email app as a fallback...',
+      })
+      window.location.href = mailtoUrl
+    } finally {
+      setIsSending(false)
+    }
   }
 
   const details = [
@@ -73,7 +134,7 @@ export function Contact() {
                 aria-label="GitHub profile (opens in a new tab)"
                 className="flex size-12 items-center justify-center rounded-full border border-paper/15 transition-colors hover:border-ember hover:bg-ember hover:text-ink"
               >
-                <GithubIcon className="size-5" />
+                <GithubIcon className="size-5 text-[#f0f6fc]" />
               </a>
               {profile.linkedin ? (
                 <a
@@ -83,14 +144,14 @@ export function Contact() {
                   aria-label="LinkedIn profile (opens in a new tab)"
                   className="flex size-12 items-center justify-center rounded-full border border-paper/15 transition-colors hover:border-ember hover:bg-ember hover:text-ink"
                 >
-                  <LinkedinIcon className="size-5" />
+                  <LinkedinIcon className="size-5 text-[#0a66c2]" />
                 </a>
               ) : (
                 <span
                   title="LinkedIn link coming soon"
                   className="flex size-12 items-center justify-center rounded-full border border-dashed border-paper/15 text-paper/30"
                 >
-                  <LinkedinIcon className="size-5" />
+                  <LinkedinIcon className="size-5 text-[#0a66c2]" />
                   <span className="sr-only">LinkedIn (link coming soon)</span>
                 </span>
               )}
@@ -98,7 +159,12 @@ export function Contact() {
           </Reveal>
 
           <Reveal delay={0.18} className="md:col-span-6 md:col-start-7">
-            <form onSubmit={onSubmit} className="flex flex-col gap-5" aria-describedby="contact-note">
+            <form
+              onSubmit={onSubmit}
+              className="flex flex-col gap-5"
+              aria-describedby="contact-note"
+              aria-busy={isSending}
+            >
               <div className="grid gap-5 sm:grid-cols-2">
                 <div className="flex flex-col gap-2">
                   <label htmlFor="name" className="label-mono text-paper/60">
@@ -139,15 +205,26 @@ export function Contact() {
               </div>
               <button
                 type="submit"
-                className="group mt-2 inline-flex items-center justify-between gap-4 self-start rounded-full bg-ember py-2 pl-6 pr-2 font-medium text-ink transition-colors hover:bg-paper"
+                disabled={isSending}
+                className="group mt-2 inline-flex items-center justify-between gap-4 self-start rounded-full bg-ember py-2 pl-6 pr-2 font-medium text-ink transition-colors hover:bg-paper disabled:cursor-not-allowed disabled:opacity-70"
               >
-                Send Message
+                {isSending ? 'Sending...' : 'Send Message'}
                 <span className="flex size-10 items-center justify-center rounded-full bg-ink text-paper transition-transform duration-300 group-hover:rotate-45">
                   <ArrowUpRight aria-hidden="true" className="size-5" />
                 </span>
               </button>
-              <p id="contact-note" className="text-sm text-paper/45" aria-live="polite">
-                {sent ? 'Your email app should open with the message ready to send.' : 'Sending opens your email app with the message pre-filled.'}
+              <p
+                id="contact-note"
+                className={`min-h-5 text-sm ${
+                  status?.type === 'success'
+                    ? 'text-emerald-400'
+                    : status?.type === 'error'
+                      ? 'text-[#ff9a7a]'
+                      : 'text-paper/45'
+                }`}
+                aria-live="polite"
+              >
+                {status?.message ?? 'Your message will be sent directly to my email.'}
               </p>
             </form>
           </Reveal>
@@ -159,7 +236,12 @@ export function Contact() {
           <p>
             © {new Date().getFullYear()} {profile.fullName}
           </p>
-          <p className="label-mono">Designed & built with curiosity</p>
+          <a
+            href={`mailto:${profile.email}`}
+            className="label-mono break-all transition-colors hover:text-ember hover:underline"
+          >
+            {profile.email}
+          </a>
           <a href="#top" className="label-mono transition-colors hover:text-ember">
             Back to top ↑
           </a>

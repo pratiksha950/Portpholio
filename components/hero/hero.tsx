@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { ActionLink } from '@/components/action-link'
-import { GithubIcon, LinkedinIcon } from '@/components/brand-icons'
+import { GithubIcon, GmailIcon, LinkedinIcon } from '@/components/brand-icons'
 import { useMotionPref } from '@/components/motion-provider'
 import { ParticlePortrait } from '@/components/hero/particle-portrait'
 import { profile } from '@/lib/portfolio-data'
@@ -63,12 +63,21 @@ export function Hero() {
             <ul className="flex items-center gap-5" aria-label="Social profiles">
               <li>
                 <a
+                  href={`mailto:${profile.email}`}
+                  className="label-mono flex items-center gap-2 text-paper/70 transition-colors hover:text-ember"
+                >
+                  <GmailIcon className="size-4" />
+                  Gmail
+                </a>
+              </li>
+              <li>
+                <a
                   href={profile.github}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="label-mono flex items-center gap-2 text-paper/70 transition-colors hover:text-ember"
                 >
-                  <GithubIcon className="size-4" />
+                  <GithubIcon className="size-4 text-[#f0f6fc]" />
                   GitHub
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>
@@ -81,7 +90,7 @@ export function Hero() {
                     rel="noopener noreferrer"
                     className="label-mono flex items-center gap-2 text-paper/70 transition-colors hover:text-ember"
                   >
-                    <LinkedinIcon className="size-4" />
+                    <LinkedinIcon className="size-4 text-[#0a66c2]" />
                     LinkedIn
                     <span className="sr-only"> (opens in a new tab)</span>
                   </a>
@@ -90,7 +99,7 @@ export function Hero() {
                     className="label-mono flex items-center gap-2 text-paper/35"
                     title="LinkedIn link coming soon"
                   >
-                    <LinkedinIcon className="size-4" />
+                    <LinkedinIcon className="size-4 text-[#0a66c2]" />
                     LinkedIn
                     <span className="sr-only"> (link coming soon)</span>
                   </span>

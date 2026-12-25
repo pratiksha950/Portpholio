@@ -15,3 +15,15 @@ export function LinkedinIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+export function GmailIcon({ className }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path fill="#4285F4" d="M20.5 5.5v13a2 2 0 0 1-2 2H16V9.1l4.5-3.6Z" />
+      <path fill="#34A853" d="M4 20.5a2 2 0 0 1-2-2v-13l4.5 3.6v11.4H4Z" />
+      <path fill="#FBBC04" d="M2 5.5a2 2 0 0 1 3.2-1.6L12 9.2l-2.7 3.2L2 6.7v-1.2Z" />
+      <path fill="#EA4335" d="M22 5.5a2 2 0 0 0-3.2-1.6L12 9.2 9.3 12.4l2.7 2.1 10-7.8V5.5Z" />
+      <path fill="#C5221F" d="M6.5 8.1 12 12.4l5.5-4.3v3.8L12 16.2l-5.5-4.3V8.1Z" />
+    </svg>
+  )
+}

@@ -19,8 +19,7 @@ export const profile = {
   phone: '+91 7757058749',
   college: 'Pravara Rural Engineering College, Loni',
   github: 'https://github.com/pratiksha950',
-  // PLACEHOLDER: add your LinkedIn profile URL, e.g. https://www.linkedin.com/in/your-handle
-  linkedin: '',
+  linkedin: 'https://www.linkedin.com/in/pratiksha-salunke-b92b4130a',
 }
 
 export const navLinks = [
