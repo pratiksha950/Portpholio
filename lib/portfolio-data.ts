@@ -113,6 +113,7 @@ export const projects: Project[] = [
     // Tech stack intentionally left empty until provided.
     tech: [],
     mockup: 'meet',
+    image: '/projects/connectmeet.png',
     liveUrl: '',
     githubUrl: '',
   },
